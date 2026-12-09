@@ -16,7 +16,7 @@ import createCore, {
 import { freePlaces } from './ai';
 import { aiContext } from './ai-context';
 import { buildDuel, Recorder, SearchAI, type Recipe } from './search';
-import { describe, parseCards, toCoreCard, type Card } from './cards';
+import { describe, isExtraType, parseCards, toCoreCard, type Card } from './cards';
 import type { Board, BoardCard, ChainMode, Deck, DuelEvent, FromWorker, LogLine, Side, Speed, Spot, ToWorker } from './protocol';
 
 /**
@@ -159,6 +159,12 @@ function narrateMove(m: Extract<OcgMessage, { type: M.MOVE }>): string | null {
   }
 }
 
+/** Extra Deck monsters and Level 7 or higher get the bigger summon flourish. */
+const isBig = (code: number) => {
+  const c = cards.get(code);
+  return !!c && (isExtraType(c.type) || (c.level & 0xff) >= 7);
+};
+
 /** Log lines and page events for one engine message. */
 function narrate(m: OcgMessage) {
   switch (m.type) {
@@ -171,12 +177,16 @@ function narrate(m: OcgMessage) {
       events.push({ t: 'phase', phase: m.phase });
       return;
     case M.SUMMONING:
+      events.push({ t: 'summon', at: spot(m), how: 'normal', big: isBig(m.code) });
       return say(`${subject(m.controller)} Normal Summoned ${name(m.code)}`, who(m.controller), 'summon');
     case M.SPSUMMONING:
+      events.push({ t: 'summon', at: spot(m), how: 'special', big: isBig(m.code) });
       return say(`${subject(m.controller)} Special Summoned ${name(m.code)}`, who(m.controller), 'summon');
     case M.FLIPSUMMONING:
+      events.push({ t: 'summon', at: spot(m), how: 'flip', big: isBig(m.code) });
       return say(`${subject(m.controller)} Flip Summoned ${name(m.code)}`, who(m.controller), 'summon');
     case M.SET:
+      events.push({ t: 'summon', at: spot(m), how: 'set', big: false });
       return say(m.controller === human ? `You Set ${name(m.code)}` : 'The AI Set a card', who(m.controller), 'summon');
     case M.CHAINING: {
       chain.push({ code: m.code, controller: m.controller });
@@ -204,6 +214,13 @@ function narrate(m: OcgMessage) {
       events.push({ t: 'chainEnd' });
       return;
     case M.MOVE: {
+      const onField = (l: number) => l === OcgLocation.MZONE || l === OcgLocation.SZONE;
+      // Leaving the field (not just moving between zones, or becoming material under an Xyz Monster).
+      if (onField(m.from.location) && !onField(m.to.location) && !(m.to.location & OcgLocation.OVERLAY)) {
+        const to = m.to.location === OcgLocation.GRAVE ? 'gy' : m.to.location === OcgLocation.REMOVED ? 'banished' : m.to.location === OcgLocation.HAND ? 'hand' : m.to.location === OcgLocation.DECK ? 'deck' : m.to.location === OcgLocation.EXTRA ? 'extra' : 'other';
+        const seen = m.from.controller === human || !(m.from.position & OcgPosition.FACEDOWN);
+        events.push({ t: 'leave', from: spot(m.from), code: seen ? m.card : 0, to, destroyed: (m.reason & REASON.DESTROY) !== 0 });
+      }
       const line = narrateMove(m);
       if (line) say(line, who(m.to.controller), 'move');
       return;
@@ -231,6 +248,7 @@ function narrate(m: OcgMessage) {
       events.push({ t: 'lp', mine: m.player === human, amount: -m.amount });
       return say(`${subject(m.player)} paid ${m.amount} LP`, who(m.player), 'lp');
     case M.DRAW:
+      events.push({ t: 'draw', mine: m.player === human, count: m.drawn.length });
       return say(m.player === human ? `You drew ${m.drawn.map((d) => name(d.code)).join(', ')}` : `The AI drew ${m.drawn.length} card${m.drawn.length > 1 ? 's' : ''}`, who(m.player), 'info');
     case M.CONFIRM_CARDS:
       if (m.cards.length) say(`Revealed: ${m.cards.map((c) => name(c.code)).join(', ')}`, 'duel', 'info');

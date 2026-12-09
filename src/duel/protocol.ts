@@ -59,7 +59,12 @@ export type DuelEvent =
   | { t: 'negated'; link: number }
   | { t: 'chainEnd' }
   | { t: 'lp'; mine: boolean; amount: number }
-  | { t: 'attack'; from: Spot; to: Spot | null };
+  | { t: 'attack'; from: Spot; to: Spot | null }
+  /** A card arrived on the field: `big` for Extra Deck monsters and Level 7+ (the bigger flourish). */
+  | { t: 'summon'; at: Spot; how: 'normal' | 'special' | 'flip' | 'set'; big: boolean }
+  /** A card left the field: where it went, and whether it was destroyed. */
+  | { t: 'leave'; from: Spot; code: number; to: 'gy' | 'banished' | 'hand' | 'deck' | 'extra' | 'other'; destroyed: boolean }
+  | { t: 'draw'; mine: boolean; count: number };
 
 /**
  * When to stop and ask the human whether to chain, as in Master Duel: Auto asks when the AI has just done something the

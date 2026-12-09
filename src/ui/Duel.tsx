@@ -54,6 +54,35 @@ function pickPlan(msg: OcgMessage, me: number): { onBoard: boolean; keys: string
   return null;
 }
 
+/** Whether the person asked their device for less motion: effects then show their end state at once. */
+const calm = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** A number that counts to its new value over a moment instead of jumping, as Life Points do. */
+function useCount(value: number, ms = 650): number {
+  const [shown, setShown] = useState(value);
+  const from = useRef(value);
+  useEffect(() => {
+    if (calm() || from.current === value) {
+      from.current = value;
+      setShown(value);
+      return;
+    }
+    const a = from.current;
+    const start = performance.now();
+    let raf = 0;
+    const step = (t: number) => {
+      const p = Math.min(1, (t - start) / ms);
+      const v = Math.round(a + (value - a) * (1 - Math.pow(1 - p, 3)));
+      from.current = v;
+      setShown(v);
+      if (p < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [value, ms]);
+  return shown;
+}
+
 function LpBar({ label, lp, floats, mine, deck }: { label: string; lp: number; floats: { id: number; amount: number }[]; mine: boolean; deck: number }) {
   return (
     <div className={`lp-bar${mine ? ' mine' : ''}`}>
@@ -62,7 +91,7 @@ function LpBar({ label, lp, floats, mine, deck }: { label: string; lp: number; f
         <span className="lp-fill" style={{ width: `${Math.max(0, Math.min(100, (lp / 8000) * 100))}%` }} />
       </span>
       <span className="lp-value tabular" aria-label={`${label} Life Points ${lp}`}>
-        {lp}
+        <LpNumber lp={lp} />
         {floats.map((f) => (
           <span key={f.id} className={`lp-float ${f.amount < 0 ? 'down' : 'up'}`} aria-hidden="true">
             {f.amount > 0 ? '+' : '−'}
@@ -73,6 +102,10 @@ function LpBar({ label, lp, floats, mine, deck }: { label: string; lp: number; f
       <span className="lp-deck small muted tabular">Deck {deck}</span>
     </div>
   );
+}
+
+function LpNumber({ lp }: { lp: number }) {
+  return <>{useCount(lp)}</>;
 }
 
 /** The chain being built, newest link on top; a link turns gold while it resolves and is struck through if negated. */
@@ -239,6 +272,11 @@ export function Duel({ cards, me, ai, humanFirst, onExit }: { cards: Cards; me: 
   const [phaseBanner, setPhaseBanner] = useState<{ text: string; id: number } | null>(null);
   const [floats, setFloats] = useState<{ id: number; amount: number; mine: boolean }[]>([]);
   const [attack, setAttack] = useState<{ from: string; to: string | null } | null>(null);
+  /** Short effects on zones (a summon, an activation, a negation), and ghosts of cards that just left the field. */
+  const [fx, setFx] = useState<Record<string, { k: string; id: number }>>({});
+  const [ghosts, setGhosts] = useState<{ id: number; key: string; code: number; to: string; destroyed: boolean }[]>([]);
+  const linkAt = useRef(new Map<number, string>());
+  const field = useRef<HTMLDivElement>(null);
   const [end, setEnd] = useState<{ winner: string; reason: string } | null>(null);
   const [error, setError] = useState('');
   /** When the engine last sent anything, and whether it has been quiet so long that it may be stuck. */
@@ -290,8 +328,33 @@ export function Duel({ cards, me, ai, humanFirst, onExit }: { cards: Cards; me: 
 
   const toKey = (s: Spot) => keyOf({ controller: s.side === 0 ? humanEngine.current : 1 - humanEngine.current, location: s.location, sequence: s.sequence });
 
+  const flash = (key: string, k: string, ms: number) => {
+    const id = Date.now() + Math.random();
+    setFx((f) => ({ ...f, [key]: { k, id } }));
+    setTimeout(() => setFx((f) => (f[key]?.id === id ? Object.fromEntries(Object.entries(f).filter(([x]) => x !== key)) : f)), ms);
+  };
   const play = (events: DuelEvent[]) => {
     for (const e of events) {
+      if (e.t === 'summon') flash(toKey(e.at), e.how === 'set' ? 'set' : e.how === 'flip' ? 'flip' : e.big ? 'summon big' : `summon ${e.how}`, e.big ? 1500 : 1000);
+      if (e.t === 'chain') {
+        const key = toKey(e.at);
+        linkAt.current.set(e.link, key);
+        flash(key, 'activate', 1100);
+      }
+      if (e.t === 'negated') {
+        const key = linkAt.current.get(e.link);
+        if (key) flash(key, 'negated', 1100);
+      }
+      if (e.t === 'leave') {
+        const id = Date.now() + Math.random();
+        setGhosts((g) => [...g, { id, key: toKey(e.from), code: e.code, to: e.to, destroyed: e.destroyed }]);
+        setTimeout(() => setGhosts((g) => g.filter((x) => x.id !== id)), 950);
+      }
+      if (e.t === 'lp' && e.amount <= -2000 && !calm())
+        field.current?.animate(
+          [{ transform: 'none' }, { transform: 'translate(-5px, 2px)' }, { transform: 'translate(5px, -2px)' }, { transform: 'translate(-3px, 1px)' }, { transform: 'none' }],
+          { duration: 380, easing: 'ease-out' },
+        );
       if (e.t === 'turn') setBanner({ text: e.mine ? 'Your turn' : 'Opponent’s turn', id: Date.now() + Math.random() });
       if (e.t === 'phase') {
         const named = PHASES.find(([p]) => p === e.phase);
@@ -300,7 +363,10 @@ export function Duel({ cards, me, ai, humanFirst, onExit }: { cards: Cards; me: 
       if (e.t === 'chain') setLinks((l) => [...l.filter((x) => x.link < e.link), { link: e.link, code: e.code, mine: e.mine, at: e.at, text: e.text, state: 'waiting' }]);
       if (e.t === 'solving') setLinks((l) => l.map((x) => (x.link === e.link ? { ...x, state: x.state === 'negated' ? 'negated' : 'solving' } : x)));
       if (e.t === 'negated') setLinks((l) => l.map((x) => (x.link === e.link ? { ...x, state: 'negated' } : x)));
-      if (e.t === 'chainEnd') setTimeout(() => setLinks([]), 500);
+      if (e.t === 'chainEnd') {
+        linkAt.current.clear();
+        setTimeout(() => setLinks([]), 500);
+      }
       if (e.t === 'lp') {
         const id = Date.now() + Math.random();
         setFloats((f) => [...f, { id, amount: e.amount, mine: e.mine }]);
@@ -467,6 +533,21 @@ export function Duel({ cards, me, ai, humanFirst, onExit }: { cards: Cards; me: 
     } as OcgResponse);
   };
 
+  /** The effect and ghost cards drawn over a zone (decoration only). */
+  const extras = (key: string) => (
+    <>
+      {fx[key] && <span key={fx[key].id} className={`fx ${fx[key].k.split(' ').map((k) => `fx-${k}`).join(' ')}`} aria-hidden="true" />}
+      {ghosts
+        .filter((g) => g.key === key)
+        .map((g) => (
+          <span key={g.id} className={`ghost to-${g.to}${g.destroyed ? ' destroyed' : ''}`} aria-hidden="true">
+            <CardView code={g.code} card={cards.get(g.code)} faceDown={g.code === 0} />
+          </span>
+        ))}
+    </>
+  );
+  const fxClass = (key: string) => (fx[key] ? fx[key].k.split(' ').map((k) => `on-${k}`).join(' ') : '');
+
   const slot = (c: BoardCard | null, side: 0 | 1, location: number, seq: number, label: string) => {
     const key = at(side, location, seq);
     if (placeKeys.includes(key))
@@ -481,10 +562,15 @@ export function Duel({ cards, me, ai, humanFirst, onExit }: { cards: Cards; me: 
           {c ? <CardView code={c.code} card={cards.get(c.code)} faceDown={c.code === 0 || (c.position & 10) !== 0} /> : <span className="place-mark">Here</span>}
         </button>
       );
-    if (!c) return <div key={key} className={`zone empty${label === 'Field Zone' ? ' field-zone' : ''}`} aria-label={`${side === 0 ? 'Your' : 'AI’s'} ${label}, empty`} />;
+    if (!c)
+      return (
+        <div key={key} className={`zone empty${label === 'Field Zone' ? ' field-zone' : ''}`} aria-label={`${side === 0 ? 'Your' : 'AI’s'} ${label}, empty`}>
+          {extras(key)}
+        </div>
+      );
     const pickable = !!boardPick && (boardPick.keys.includes(key) || (prompt?.msg.type === M.SELECT_UNSELECT_CARD && boardPick.chosen.includes(key)));
     const isPicked = picked.includes(key) || (!!boardPick && boardPick.chosen.includes(key));
-    const cls = ['zone', pickable ? 'pickable' : '', isPicked ? 'picked' : '', attack?.from === key ? 'attacking' : '', attack?.to === key ? 'attacked' : ''].filter(Boolean).join(' ');
+    const cls = ['zone', pickable ? 'pickable' : '', isPicked ? 'picked' : '', attack?.from === key ? 'attacking' : '', attack?.to === key ? 'attacked' : '', fxClass(key)].filter(Boolean).join(' ');
     return (
       <div key={key} className={cls}>
         <CardView
@@ -499,6 +585,7 @@ export function Duel({ cards, me, ai, humanFirst, onExit }: { cards: Cards; me: 
           onClick={(e?: React.MouseEvent<HTMLElement>) => tap(key, c.code, (e?.currentTarget as HTMLElement) ?? document.body)}
           label={`${c.code ? cards.get(c.code)?.name : 'Face-down card'}, ${side === 0 ? 'your' : 'AI’s'} ${label}`}
         />
+        {extras(key)}
         {chainBadges.get(key)?.map((n, i) => (
           <span key={n} className="chain-badge tabular" style={{ right: `${-4 + i * 14}px` }} aria-label={`Chain Link ${n}`}>
             {n}
@@ -574,8 +661,8 @@ export function Duel({ cards, me, ai, humanFirst, onExit }: { cards: Cards; me: 
         </div>
         </div>
 
-        <div className="board-wrap">
-          <div className="duel-field" aria-label="Field">
+        <div className={`board-wrap ${board.turnPlayer === 0 ? 'turn-you' : 'turn-ai'}`}>
+          <div className="duel-field" aria-label="Field" ref={field}>
             {deckPile(1)}
             {[4, 3, 2, 1, 0].map((s) => slot(them.spells[s], 1, OcgLocation.SZONE, s, 'Spell & Trap Zone'))}
             {pileBtn(1, 'extra', 'AI Extra Deck', 'Extra', OcgLocation.EXTRA)}
@@ -810,6 +897,11 @@ export function Duel({ cards, me, ai, humanFirst, onExit }: { cards: Cards; me: 
       )}
       {end && (
         <Overlay title={end.winner === 'you' ? 'You win!' : end.winner === 'ai' ? 'The AI wins' : 'Draw'} onClose={onExit}>
+          <div className={`finale ${end.winner}`} aria-hidden="true">
+            {Array.from({ length: 14 }, (_, i) => (
+              <span key={i} style={{ ['--i' as string]: i }} />
+            ))}
+          </div>
           <p className="muted">{end.reason}</p>
           <div className="actions">
             <button

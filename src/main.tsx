@@ -8,6 +8,7 @@ import '@fontsource/inter/700.css';
 import './styles.css';
 import './duel-screen.css';
 import './duel-layout.css';
+import './duel-fx.css';
 import { App } from './ui/App';
 
 createRoot(document.getElementById('root')!).render(
