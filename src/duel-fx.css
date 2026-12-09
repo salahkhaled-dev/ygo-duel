@@ -29,6 +29,20 @@
   z-index: 4;
 }
 
+/*
+ * The PixiJS light layer (ui/fieldFx.ts) is a canvas over the field that never takes taps. While it runs it draws the
+ * rings, glows, bursts and slashes, so their CSS versions step aside; the cards' own movements stay in CSS.
+ */
+.fx-canvas {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.board-wrap.lights-on .fx,
+.board-wrap.lights-on .ghost.destroyed::after {
+  display: none;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   /* Summons: the card settles onto the field while a ring of light spreads from its zone. */
   .zone.on-summon > .dcard {

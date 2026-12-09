@@ -6,6 +6,7 @@ import type { Board, BoardCard, ChainMode, Deck, DuelEvent, FromWorker, LogLine,
 import { freePlaces } from '../duel/ai';
 import { actionsFor, keyOf, promptTitle, whereOf, type Action } from './choices';
 import { CardView } from './CardView';
+import type { FieldFx } from './fieldFx';
 import { Announce, CardPicker, Details, Overlay, PileList } from './parts';
 
 type Cards = Map<number, Card>;
@@ -277,6 +278,10 @@ export function Duel({ cards, me, ai, humanFirst, onExit }: { cards: Cards; me: 
   const [ghosts, setGhosts] = useState<{ id: number; key: string; code: number; to: string; destroyed: boolean }[]>([]);
   const linkAt = useRef(new Map<number, string>());
   const field = useRef<HTMLDivElement>(null);
+  const boardWrap = useRef<HTMLDivElement>(null);
+  /** The PixiJS light layer over the field, once it has loaded (never with reduced motion or without WebGL). */
+  const lights = useRef<FieldFx | null>(null);
+  const [lightsOn, setLightsOn] = useState(false);
   const [end, setEnd] = useState<{ winner: string; reason: string } | null>(null);
   const [error, setError] = useState('');
   /** When the engine last sent anything, and whether it has been quiet so long that it may be stuck. */
@@ -334,17 +339,24 @@ export function Duel({ cards, me, ai, humanFirst, onExit }: { cards: Cards; me: 
     setTimeout(() => setFx((f) => (f[key]?.id === id ? Object.fromEntries(Object.entries(f).filter(([x]) => x !== key)) : f)), ms);
   };
   const play = (events: DuelEvent[]) => {
+    const light = lights.current;
     for (const e of events) {
       if (e.t === 'summon') flash(toKey(e.at), e.how === 'set' ? 'set' : e.how === 'flip' ? 'flip' : e.big ? 'summon big' : `summon ${e.how}`, e.big ? 1500 : 1000);
+      if (e.t === 'summon' && e.how !== 'set') light?.summon(toKey(e.at), e.big, e.how === 'special');
       if (e.t === 'chain') {
         const key = toKey(e.at);
         linkAt.current.set(e.link, key);
         flash(key, 'activate', 1100);
+        light?.activate(key);
       }
       if (e.t === 'negated') {
         const key = linkAt.current.get(e.link);
         if (key) flash(key, 'negated', 1100);
+        if (key) light?.negate(key);
       }
+      if (e.t === 'attack') light?.attack(toKey(e.from), e.to ? toKey(e.to) : null);
+      if (e.t === 'turn') light?.setTurn(e.mine);
+      if (e.t === 'leave' && e.destroyed) light?.destroyed(toKey(e.from));
       if (e.t === 'leave') {
         const id = Date.now() + Math.random();
         setGhosts((g) => [...g, { id, key: toKey(e.from), code: e.code, to: e.to, destroyed: e.destroyed }]);
@@ -417,6 +429,34 @@ export function Duel({ cards, me, ai, humanFirst, onExit }: { cards: Cards; me: 
     const t = setTimeout(() => setBanner(null), 1500);
     return () => clearTimeout(t);
   }, [banner]);
+
+  // The light layer joins once the field is on screen, and goes with it (a rematch rebuilds the field).
+  const fieldShown = !!board;
+  useEffect(() => {
+    const host = boardWrap.current;
+    const zones = field.current;
+    if (!fieldShown || !host || !zones || calm()) return;
+    let alive = true;
+    // Loaded here, not at the top, so PixiJS downloads with the first duel instead of with the deck picker.
+    void import('./fieldFx')
+      .then((m) => m.createFieldFx(host, zones))
+      .catch(() => null)
+      .then((made) => {
+        if (!alive) return made?.destroy();
+        lights.current = made;
+        setLightsOn(!!made);
+      });
+    return () => {
+      alive = false;
+      lights.current?.destroy();
+      lights.current = null;
+      setLightsOn(false);
+    };
+  }, [fieldShown]);
+  const turnPlayer = board?.turnPlayer;
+  useEffect(() => {
+    if (lightsOn && turnPlayer !== undefined) lights.current?.setTurn(turnPlayer === 0);
+  }, [lightsOn, turnPlayer]);
 
   useEffect(() => {
     if (!phaseBanner) return;
@@ -554,6 +594,7 @@ export function Duel({ cards, me, ai, humanFirst, onExit }: { cards: Cards; me: 
       return (
         <button
           key={key}
+          data-key={key}
           type="button"
           className={`zone placeable${picked.includes(key) ? ' picked' : ''}`}
           onClick={() => choosePlace(key)}
@@ -564,7 +605,7 @@ export function Duel({ cards, me, ai, humanFirst, onExit }: { cards: Cards; me: 
       );
     if (!c)
       return (
-        <div key={key} className={`zone empty${label === 'Field Zone' ? ' field-zone' : ''}`} aria-label={`${side === 0 ? 'Your' : 'AI’s'} ${label}, empty`}>
+        <div key={key} data-key={key} className={`zone empty${label === 'Field Zone' ? ' field-zone' : ''}`} aria-label={`${side === 0 ? 'Your' : 'AI’s'} ${label}, empty`}>
           {extras(key)}
         </div>
       );
@@ -572,7 +613,7 @@ export function Duel({ cards, me, ai, humanFirst, onExit }: { cards: Cards; me: 
     const isPicked = picked.includes(key) || (!!boardPick && boardPick.chosen.includes(key));
     const cls = ['zone', pickable ? 'pickable' : '', isPicked ? 'picked' : '', attack?.from === key ? 'attacking' : '', attack?.to === key ? 'attacked' : '', fxClass(key)].filter(Boolean).join(' ');
     return (
-      <div key={key} className={cls}>
+      <div key={key} data-key={key} className={cls}>
         <CardView
           code={c.code}
           card={cards.get(c.code)}
@@ -661,7 +702,7 @@ export function Duel({ cards, me, ai, humanFirst, onExit }: { cards: Cards; me: 
         </div>
         </div>
 
-        <div className={`board-wrap ${board.turnPlayer === 0 ? 'turn-you' : 'turn-ai'}`}>
+        <div ref={boardWrap} className={`board-wrap ${board.turnPlayer === 0 ? 'turn-you' : 'turn-ai'}${lightsOn ? ' lights-on' : ''}`}>
           <div className="duel-field" aria-label="Field" ref={field}>
             {deckPile(1)}
             {[4, 3, 2, 1, 0].map((s) => slot(them.spells[s], 1, OcgLocation.SZONE, s, 'Spell & Trap Zone'))}
