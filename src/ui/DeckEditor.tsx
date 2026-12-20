@@ -72,13 +72,13 @@ export function DeckEditor({ saved, cards, onSave, onClose }: { saved: SavedDeck
     <div className="overlay" role="dialog" aria-modal="true" aria-labelledby="editor-title" onClick={onClose}>
       <div className="dialog editor" onClick={(e) => e.stopPropagation()}>
         <div className="dialog-head">
-          <h2 id="editor-title">Edit deck</h2>
-          <button className="icon-btn" onClick={onClose} aria-label="Close without saving">
+          <h2 id="editor-title">تعديل الديك</h2>
+          <button className="icon-btn" onClick={onClose} aria-label="إغلاق بدون حفظ">
             <X size={18} aria-hidden="true" />
           </button>
         </div>
         <label className="field">
-          <span>Name</span>
+          <span>الاسم</span>
           <input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} />
         </label>
         <p className={`small tabular${deck.main.length < 40 || deck.main.length > 60 || deck.extra.length > 15 ? ' warn-text' : ' muted'}`}>
@@ -100,8 +100,8 @@ export function DeckEditor({ saved, cards, onSave, onClose }: { saved: SavedDeck
         )}
 
         <label className="field">
-          <span>Add a card</span>
-          <input value={term} onChange={(e) => setTerm(e.target.value)} placeholder="Type at least 2 letters of its name" />
+          <span>أضف كارت</span>
+          <input value={term} onChange={(e) => setTerm(e.target.value)} placeholder="اكتب حرفين على الأقل من اسمه" />
         </label>
         {matches.length > 0 && (
           <ul className="editor-results">
@@ -153,12 +153,12 @@ export function DeckEditor({ saved, cards, onSave, onClose }: { saved: SavedDeck
             </ul>
           </section>
         ))}
-        {groups.length === 0 && <p className="muted small">No cards. Add some above, or paste a list below.</p>}
+        {groups.length === 0 && <p className="muted small">مفيش كروت. ضيف من فوق أو الصق قائمة تحت.</p>}
 
         <details className="add-deck">
-          <summary>Replace with a new list</summary>
+          <summary>استبدل بقائمة جديدة</summary>
           <label className="field">
-            <span>YDKe link or .ydk text</span>
+            <span>رابط YDKe أو نص .ydk</span>
             <textarea rows={4} value={paste} onChange={(e) => setPaste(e.target.value)} />
           </label>
           <button
@@ -182,7 +182,7 @@ export function DeckEditor({ saved, cards, onSave, onClose }: { saved: SavedDeck
             <div className="card-sheet-inner" onClick={(e) => e.stopPropagation()}>
               <div className="dialog-head">
                 <h2>{cards.get(info)!.name}</h2>
-                <button type="button" className="icon-btn" onClick={() => setInfo(null)} aria-label="Close card details" autoFocus>
+                <button type="button" className="icon-btn" onClick={() => setInfo(null)} aria-label="إغلاق تفاصيل الكارت" autoFocus>
                   <X size={18} aria-hidden="true" />
                 </button>
               </div>
