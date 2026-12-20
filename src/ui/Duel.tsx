@@ -264,7 +264,7 @@ function ActionMenu({ rect, actions, onAct, onDetails, onClose }: { rect: DOMRec
 
 export function Duel({ cards, me, ai, humanFirst, onExit }: { cards: Cards; me: Deck; ai: Deck; humanFirst: boolean; onExit: () => void }) {
   const worker = useRef<Worker | null>(null);
-  const [loading, setLoading] = useState('Starting…');
+  const [loading, setLoading] = useState('بيبدأ…');
   const [board, setBoard] = useState<Board | null>(null);
   const [prompt, setPrompt] = useState<Prompt | null>(null);
   const [log, setLog] = useState<LogLine[]>([]);
@@ -402,7 +402,7 @@ export function Duel({ cards, me, ai, humanFirst, onExit }: { cards: Cards; me: 
       const m = e.data;
       heard.current = Date.now();
       setStalled(false);
-      if (m.kind === 'loading') setLoading(`Loading ${m.what}…`);
+      if (m.kind === 'loading') setLoading(`جاري تحميل ${m.what}…`);
       if (m.kind === 'update') {
         setLoading('');
         setBoard(m.board);
@@ -552,7 +552,7 @@ export function Duel({ cards, me, ai, humanFirst, onExit }: { cards: Cards; me: 
     return (
       <div className="duel-message" role="status">
         <p>{loading}</p>
-        <p className="muted small">The first duel downloads the engine and every card’s rules (about 7 MB).</p>
+        <p className="muted small">أول مباراة بتحمّل المحرك وقواعد كل الكروت (حوالي ٧ ميجا).</p>
       </div>
     );
 
