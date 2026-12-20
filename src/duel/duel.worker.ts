@@ -65,7 +65,7 @@ const BEAT: Record<Speed, number> = { normal: 650, fast: 220, instant: 0 };
 
 /** Why a card moved, from the engine's reason bits (the same values EDOPro uses). */
 const REASON = { DESTROY: 0x1, RELEASE: 0x2, MATERIAL: 0x8, BATTLE: 0x20, EFFECT: 0x40, COST: 0x80, DISCARD: 0x4000, RETURN: 0x20000, DRAW: 0x2000000 } as const;
-const PHASE_NAME: Record<number, string> = { 1: 'Draw Phase', 2: 'Standby Phase', 4: 'Main Phase 1', 8: 'Battle Phase', 256: 'Main Phase 2', 512: 'End Phase' };
+const PHASE_NAME: Record<number, string> = { 1: 'مرحلة السحب', 2: 'مرحلة الاستعداد', 4: 'المرحلة الرئيسية ١', 8: 'مرحلة القتال', 256: 'المرحلة الرئيسية ٢', 512: 'مرحلة النهاية' };
 
 async function loadData(base: string) {
   if (lib) return;
@@ -169,7 +169,7 @@ const isBig = (code: number) => {
 function narrate(m: OcgMessage) {
   switch (m.type) {
     case M.NEW_TURN:
-      say(`Turn ${turn}: ${m.player === human ? 'your' : 'the AI’s'} turn`, 'duel', 'turn');
+      say(`دور ${turn}: ${m.player === human ? 'دورك' : 'دور الكمبيوتر'}`, 'duel', 'turn');
       events.push({ t: 'turn', mine: m.player === human, n: turn });
       return;
     case M.NEW_PHASE:
