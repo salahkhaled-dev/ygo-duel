@@ -51,11 +51,11 @@ function AddDeck({ onAdd }: { onAdd: (d: SavedDeck) => void }) {
         <Plus size={16} aria-hidden="true" /> Add a deck
       </summary>
       <label className="field">
-        <span>Name</span>
-        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Snake-Eye (locals meta)" />
+        <span>الاسم</span>
+        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="مثال: Snake-Eye (ميتا المحليين)" />
       </label>
       <label className="field">
-        <span>YDKe link or .ydk text</span>
+        <span>رابط YDKe أو نص .ydk</span>
         <textarea rows={5} value={text} onChange={(e) => setText(e.target.value)} placeholder={'ydke://…\n\nor\n\n#main\n9674034\n…'} />
       </label>
       <label className="btn small file-pick">
@@ -122,9 +122,9 @@ export function App() {
 
   const options = (
     <>
-      <option value="">Choose a deck…</option>
+      <option value="">اختر ديك…</option>
       {(binders?.length ?? 0) > 0 && (
-        <optgroup label="Your binders (Oh!-Mi-Yu-Gi)">
+        <optgroup label="مجلداتك (Oh!-Mi-Yu-Gi)">
           {(binders ?? []).map((d) => (
             <option key={d.id} value={d.id}>
               {d.name}
@@ -133,7 +133,7 @@ export function App() {
         </optgroup>
       )}
       {SHARED_DECKS.length > 0 && (
-        <optgroup label="Shared decks (every device)">
+        <optgroup label="ديكات مشتركة (على كل الأجهزة)">
           {SHARED_DECKS.map((d) => (
             <option key={d.id} value={d.id}>
               {d.name}
@@ -142,7 +142,7 @@ export function App() {
         </optgroup>
       )}
       {saved.length > 0 && (
-        <optgroup label="Saved here">
+        <optgroup label="محفوظة هنا">
           {saved.map((d) => (
             <option key={d.id} value={d.id}>
               {d.name}
@@ -155,31 +155,31 @@ export function App() {
 
   return (
     <main className="setup">
-      <h1 className="page-title">Duel vs AI</h1>
+      <h1 className="page-title">مبارزة ضد الكمبيوتر</h1>
       <p className="lead">
         Practise for your locals: pick your deck and the deck the AI plays, then duel with the full OCG card pool. Before
         each play the AI tries its options ahead in a private copy of the duel and keeps the one that leaves it the best
         board; it saves hand traps and negation for your plays, and attacks when it pays off.
       </p>
       {loadError && <p className="error">{loadError}</p>}
-      {!cards && !loadError && <p className="muted" role="status">Loading the card list…</p>}
+      {!cards && !loadError && <p className="muted" role="status">جاري تحميل قائمة الكروت…</p>}
 
       <section className="setup-panel">
         <label className="field">
-          <span>Your deck</span>
+          <span>ديكك</span>
           <select value={mine} onChange={(e) => setMine(e.target.value)}>
             {options}
           </select>
         </label>
         <label className="field">
-          <span>The AI’s deck</span>
+          <span>ديك الكمبيوتر</span>
           <select value={theirs} onChange={(e) => setTheirs(e.target.value)}>
             {options}
           </select>
         </label>
         <div className="field">
-          <span className="field-label">You go</span>
-          <div className="segmented" role="radiogroup" aria-label="Turn order">
+          <span className="field-label">أنت تبدأ</span>
+          <div className="segmented" role="radiogroup" aria-label="ترتيب الأدوار">
             {[true, false].map((f) => (
               <button key={String(f)} type="button" role="radio" aria-checked={first === f} className={first === f ? 'on' : ''} onClick={() => setFirst(f)}>
                 {f ? 'First' : 'Second'}
@@ -214,7 +214,7 @@ export function App() {
 
       {SHARED_DECKS.length > 0 && (
         <section className="setup-panel">
-          <h2>Shared decks</h2>
+          <h2>ديكات مشتركة</h2>
           <p className="muted small">
             The same on every device: they are part of this page. To add or change one, put its .ydk file in the{' '}
             <a href={DECKS_FOLDER} target="_blank" rel="noopener noreferrer">
@@ -251,7 +251,7 @@ export function App() {
       )}
 
       <section className="setup-panel">
-        <h2>Decks saved here</h2>
+        <h2>ديكات محفوظة هنا</h2>
         {!binders?.length ? (
           <p className="muted small">Your Oh!-Mi-Yu-Gi binders show up here when you open this page from the same site.</p>
         ) : (
