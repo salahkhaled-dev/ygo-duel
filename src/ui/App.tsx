@@ -16,7 +16,7 @@ const DECKS_FOLDER = `${SOURCE}/tree/main/decks`;
  * the repository's owner presses Commit changes there; the page then rebuilds and the deck shows up on every device.
  */
 function shareLink(d: SavedDeck): string {
-  const name = d.name.replace(/[\r\n]+/g, ' ').trim() || 'Deck';
+  const name = d.name.replace(/[\r\n]+/g, ' ').trim() || 'ديك';
   const text = ['#name ' + name, '#main', ...d.deck.main.map(String), '#extra', ...d.deck.extra.map(String), '!side', ''].join('\n');
   const file = `${name.replace(/[^\w\- ]+/g, '').trim().replace(/ +/g, '-') || 'deck'}.ydk`;
   return `${SOURCE}/new/main/decks?filename=${encodeURIComponent(file)}&value=${encodeURIComponent(text)}`;
@@ -40,7 +40,7 @@ function AddDeck({ onAdd }: { onAdd: (d: SavedDeck) => void }) {
   const add = () => {
     const deck = parseDeck(text);
     if (deck.main.length === 0) return setError('مفيش كروت. الصق رابط YDKe أو محتوى ملف .ydk.');
-    onAdd({ id: `saved:${Date.now().toString(36)}`, name: name.trim() || 'Deck', deck });
+    onAdd({ id: `saved:${Date.now().toString(36)}`, name: name.trim() || 'ديك', deck });
     setName('');
     setText('');
     setError('');
@@ -122,9 +122,9 @@ export function App() {
 
   const options = (
     <>
-      <option value="">Choose a deck…</option>
+      <option value="">اختر ديك…</option>
       {(binders?.length ?? 0) > 0 && (
-        <optgroup label="Your binders (Oh!-Mi-Yu-Gi)">
+        <optgroup label="مجلداتك (Oh!-Mi-Yu-Gi)">
           {(binders ?? []).map((d) => (
             <option key={d.id} value={d.id}>
               {d.name}
@@ -133,7 +133,7 @@ export function App() {
         </optgroup>
       )}
       {SHARED_DECKS.length > 0 && (
-        <optgroup label="Shared decks (every device)">
+        <optgroup label="ديكات مشتركة (على كل الأجهزة)">
           {SHARED_DECKS.map((d) => (
             <option key={d.id} value={d.id}>
               {d.name}
@@ -142,7 +142,7 @@ export function App() {
         </optgroup>
       )}
       {saved.length > 0 && (
-        <optgroup label="Saved here">
+        <optgroup label="محفوظة هنا">
           {saved.map((d) => (
             <option key={d.id} value={d.id}>
               {d.name}
@@ -155,28 +155,28 @@ export function App() {
 
   return (
     <main className="setup">
-      <h1 className="page-title">Duel vs AI</h1>
+      <h1 className="page-title">مبارزة ضد الكمبيوتر</h1>
       <p className="lead">
         اتمرن للمحليين: اختار ديكك والديك اللي الكمبيوتر هيلعب بيه، وبعدين بارز بمجموعة كروت OCG كاملة. قبل كل خطوة الكمبيوتر بيجرب اختياراته قدام في نسخة خاصة من المباراة وبيختار اللي يسيبله أحسن ملعب؛ بيحتفظ بفخاخ الإيد والتفنيد لخطواتك، و بيهجم لما تكون مجزية.
       </p>
       {loadError && <p className="error">{loadError}</p>}
-      {!cards && !loadError && <p className="muted" role="status">Loading the card list…</p>}
+      {!cards && !loadError && <p className="muted" role="status">جاري تحميل قائمة الكروت…</p>}
 
       <section className="setup-panel">
         <label className="field">
-          <span>Your deck</span>
+          <span>ديكك</span>
           <select value={mine} onChange={(e) => setMine(e.target.value)}>
             {options}
           </select>
         </label>
         <label className="field">
-          <span>The AI’s deck</span>
+          <span>ديك الكمبيوتر</span>
           <select value={theirs} onChange={(e) => setTheirs(e.target.value)}>
             {options}
           </select>
         </label>
         <div className="field">
-          <span className="field-label">You go</span>
+          <span className="field-label">أنت تبدأ</span>
           <div className="segmented" role="radiogroup" aria-label="ترتيب الأدوار">
             {[true, false].map((f) => (
               <button key={String(f)} type="button" role="radio" aria-checked={first === f} className={first === f ? 'on' : ''} onClick={() => setFirst(f)}>
@@ -200,19 +200,19 @@ export function App() {
         {(!cards || !you || !them) && (
           <p className="muted small" role="status">
             {!cards
-              ? 'Waiting for the card list to load…'
+              ? 'مستني قائمة الكروت تحمّل…'
               : all.length === 0
-                ? 'No decks on this device yet. Add one below, or add the two sample decks.'
+                ? 'مفيش ديكات على الجهاز. ضيف واحد تحت أو ضيف الديكين التجريبيين.'
                 : !you
-                  ? 'Choose your deck.'
-                  : 'Choose the AI’s deck.'}
+                  ? 'اختر ديكك.'
+                  : 'اختر ديك الكمبيوتر.'}
           </p>
         )}
       </section>
 
       {SHARED_DECKS.length > 0 && (
         <section className="setup-panel">
-          <h2>Shared decks</h2>
+          <h2>ديكات مشتركة</h2>
           <p className="muted small">
             زي بعضها على كل الأجهزة: هي جزء من الصفحة دي. عشان تضيف أو تغيّر ديك، حط ملف .ydk بتاعه في{' '}
             <a href={DECKS_FOLDER} target="_blank" rel="noopener noreferrer">
@@ -249,7 +249,7 @@ export function App() {
       )}
 
       <section className="setup-panel">
-        <h2>Decks saved here</h2>
+        <h2>ديكات محفوظة هنا</h2>
         {!binders?.length ? (
           <p className="muted small">مجلداتك من Oh!-Mi-Yu-Gi تظهر هنا لو فتحت الصفحة من نفس الموقع.</p>
         ) : (
