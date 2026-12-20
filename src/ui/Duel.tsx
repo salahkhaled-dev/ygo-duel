@@ -21,12 +21,12 @@ interface Link {
 }
 
 const PHASES: [number, string, string][] = [
-  [1, 'DP', 'Draw Phase'],
-  [2, 'SP', 'Standby Phase'],
-  [4, 'M1', 'Main Phase 1'],
-  [8, 'BP', 'Battle Phase'],
-  [256, 'M2', 'Main Phase 2'],
-  [512, 'EP', 'End Phase'],
+  [1, 'DP', 'مرحلة السحب'],
+  [2, 'SP', 'مرحلة الاستعداد'],
+  [4, 'M1', 'المرحلة الرئيسية ١'],
+  [8, 'BP', 'مرحلة القتال'],
+  [256, 'M2', 'المرحلة الرئيسية ٢'],
+  [512, 'EP', 'مرحلة النهاية'],
 ];
 /** The Battle Phase's steps all count as BP on the phase strip. */
 const phaseSlot = (p: number) => (p >= 8 && p <= 128 ? 8 : p);
@@ -113,7 +113,7 @@ function LpNumber({ lp }: { lp: number }) {
 function ChainStack({ links, cards }: { links: Link[]; cards: Cards }) {
   if (!links.length) return null;
   return (
-    <ol className="chain-stack" aria-label="سلسلة" reversed>
+    <ol className="chain-stack" aria-label="Chain" reversed>
       {[...links].reverse().map((l) => (
         <li key={l.link} className={`chain-link ${l.state}${l.mine ? ' mine' : ''}`}>
           <span className="chain-num tabular">{l.link}</span>
@@ -164,12 +164,12 @@ function SidePanel({ log, chain, speed, onChain, onSpeed, onLeave }: { log: LogL
     const el = list.current;
     if (el) el.scrollTop = el.scrollHeight;
   }, [log.length]);
-  const [copied, setCopied] = useState<'' | 'yes' | 'no'>('');
+  const [copied, setاتنسخ] = useState<'' | 'yes' | 'no'>('');
   const copyLog = async () => {
-    const head = `Duel log · Chain: ${chain} · AI speed: ${speed}`;
+    const head = `سجل المباراة · تسلسل: ${chain} · سرعة الكمبيوتر: ${speed}`;
     const ok = await copyText([head, '', ...log.map((l) => l.text)].join('\n'));
-    setCopied(ok ? 'yes' : 'no');
-    setTimeout(() => setCopied(''), 2500);
+    setاتنسخ(ok ? 'yes' : 'no');
+    setTimeout(() => setاتنسخ(''), 2500);
   };
   return (
     <div className="side-panel">
@@ -205,7 +205,7 @@ function SidePanel({ log, chain, speed, onChain, onSpeed, onLeave }: { log: LogL
         </div>
       </div>
       <div className="log-head-row">
-        <h2 className="field-label log-head">سجل المباراة</h2>
+        <h2 className="field-label log-head">Duel log</h2>
         <button type="button" className="btn small copy-log" onClick={copyLog} disabled={!log.length}>
           {copied === 'yes' ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
           {copied === 'yes' ? 'Copied' : copied === 'no' ? 'Couldn’t copy' : 'Copy log'}
@@ -304,7 +304,7 @@ export function Duel({ cards, me, ai, humanFirst, onExit }: { cards: Cards; me: 
     return () => document.removeEventListener('fullscreenchange', onChange);
   }, []);
 
-  /** Full screen, and on phones turn to landscape (browsers only allow the lock while in full screen). */
+  /** شاشة كاملة, and on phones turn to landscape (browsers only allow the lock while in full screen). */
   const toggleFullscreen = async () => {
     try {
       if (document.fullscreenElement) {
@@ -316,7 +316,7 @@ export function Duel({ cards, me, ai, humanFirst, onExit }: { cards: Cards; me: 
       const lock = (screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> }).lock;
       await lock?.call(screen.orientation, 'landscape').catch(() => {});
     } catch {
-      // Full screen isn't available here (some phones only allow it for video); the layout still fits the window.
+      // شاشة كاملة isn't available here (some phones only allow it for video); the layout still fits the window.
     }
   };
   const humanEngine = useRef<0 | 1>(humanFirst ? 0 : 1);
@@ -367,7 +367,7 @@ export function Duel({ cards, me, ai, humanFirst, onExit }: { cards: Cards; me: 
           [{ transform: 'none' }, { transform: 'translate(-5px, 2px)' }, { transform: 'translate(5px, -2px)' }, { transform: 'translate(-3px, 1px)' }, { transform: 'none' }],
           { duration: 380, easing: 'ease-out' },
         );
-      if (e.t === 'turn') setBanner({ text: e.mine ? 'Your turn' : 'Opponent’s turn', id: Date.now() + Math.random() });
+      if (e.t === 'turn') setBanner({ text: e.mine ? 'دورك' : 'دور الخصم', id: Date.now() + Math.random() });
       if (e.t === 'phase') {
         const named = PHASES.find(([p]) => p === e.phase);
         if (named) setPhaseBanner({ text: named[2], id: Date.now() + Math.random() });
@@ -397,7 +397,7 @@ export function Duel({ cards, me, ai, humanFirst, onExit }: { cards: Cards; me: 
     heard.current = Date.now();
     setStalled(false);
     w.onerror = () => setError('The duel engine stopped, perhaps because the device ran low on memory. Close other apps or tabs, then start the duel again.');
-    w.onmessageerror = () => setError('The duel engine stopped. Start the duel again.');
+    w.onmessageerror = () => setError('محرك المباراة وقف. ابدأ المباراة تاني.');
     w.onmessage = (e: MessageEvent<FromWorker>) => {
       const m = e.data;
       heard.current = Date.now();
@@ -600,7 +600,7 @@ export function Duel({ cards, me, ai, humanFirst, onExit }: { cards: Cards; me: 
           onClick={() => choosePlace(key)}
           aria-label={`Put it in ${side === 0 ? 'your' : 'the AI’s'} ${label}${seq < 5 ? ` ${seq + 1}` : ''}`}
         >
-          {c ? <CardView code={c.code} card={cards.get(c.code)} faceDown={c.code === 0 || (c.position & 10) !== 0} /> : <span className="place-mark">هنا</span>}
+          {c ? <CardView code={c.code} card={cards.get(c.code)} faceDown={c.code === 0 || (c.position & 10) !== 0} /> : <span className="place-mark">Here</span>}
         </button>
       );
     if (!c)
@@ -628,7 +628,7 @@ export function Duel({ cards, me, ai, humanFirst, onExit }: { cards: Cards; me: 
         />
         {extras(key)}
         {chainBadges.get(key)?.map((n, i) => (
-          <span key={n} className="chain-badge tabular" style={{ right: `${-4 + i * 14}px` }} aria-label={`Chain Link ${n}`}>
+          <span key={n} className="chain-badge tabular" style={{ right: `${-4 + i * 14}px` }} aria-label={`حلقة ${n}`}>
             {n}
           </span>
         ))}
@@ -640,24 +640,24 @@ export function Duel({ cards, me, ai, humanFirst, onExit }: { cards: Cards; me: 
     const lit = actions.some((a) => a.at?.startsWith(`${engine(side)}:${location}:`));
     const top = list[list.length - 1];
     return (
-      <button type="button" className={`zone pile${lit ? ' lit' : ''}`} onClick={() => setPile({ title, side, which })} aria-label={`${title}, ${list.length} cards`}>
+      <button type="button" className={`zone pile${lit ? ' lit' : ''}`} onClick={() => setPile({ title, side, which })} aria-label={`${title}, ${list.length} كارت`}>
         {top ? <CardView code={top.code} card={cards.get(top.code)} faceDown={top.code === 0} /> : <span className="pile-label">{short}</span>}
         <span className="pile-count tabular">{list.length}</span>
       </button>
     );
   };
   const deckPile = (side: 0 | 1) => (
-    <div className="zone pile" aria-label={`${side === 0 ? 'Your' : 'AI’s'} Deck, ${board.sides[side].deck} cards`}>
+    <div className="zone pile" aria-label={`${side === 0 ? 'Your' : 'AI’s'} Deck, ${board.sides[side].deck} كارت`}>
       <CardView code={0} faceDown />
       <span className="pile-count tabular">{board.sides[side].deck}</span>
     </div>
   );
   const emz = (pos: 0 | 1) => {
-    // The two Extra Monster Zones are shared: the AI's zone 5 sits on your right, its zone 6 on your left.
+    // The two خانة الإكستراs are shared: the AI's zone 5 sits on your right, its zone 6 on your left.
     const mine = you.monsters[5 + pos];
     const theirs = them.monsters[6 - pos];
-    if (mine || (!theirs && placeKeys.includes(at(0, OcgLocation.MZONE, 5 + pos)))) return slot(mine, 0, OcgLocation.MZONE, 5 + pos, 'Extra Monster Zone');
-    return slot(theirs, 1, OcgLocation.MZONE, 6 - pos, 'Extra Monster Zone');
+    if (mine || (!theirs && placeKeys.includes(at(0, OcgLocation.MZONE, 5 + pos)))) return slot(mine, 0, OcgLocation.MZONE, 5 + pos, 'خانة الإكسترا');
+    return slot(theirs, 1, OcgLocation.MZONE, 6 - pos, 'خانة الإكسترا');
   };
 
   const offBoard = actions.filter((a) => {
@@ -685,17 +685,17 @@ export function Duel({ cards, me, ai, humanFirst, onExit }: { cards: Cards; me: 
       <div className="duel-main">
         <div className="duel-left top-part">
         <div className="duel-top">
-          <LpBar label="الكمبيوتر" lp={them.lp} mine={false} deck={them.deck} floats={floats.filter((f) => !f.mine)} />
+          <LpBar label="AI" lp={them.lp} mine={false} deck={them.deck} floats={floats.filter((f) => !f.mine)} />
           <div className="top-buttons">
-            <button type="button" className="icon-btn" onClick={() => void toggleFullscreen()} aria-label={full ? 'Leave full screen' : 'Full screen'} title={full ? 'Leave full screen' : 'Full screen'}>
+            <button type="button" className="icon-btn" onClick={() => void toggleFullscreen()} aria-label={full ? 'اخرج من الشاشة الكاملة' : 'شاشة كاملة'} title={full ? 'اخرج من الشاشة الكاملة' : 'شاشة كاملة'}>
               {full ? <ArrowsIn size={20} aria-hidden="true" /> : <ArrowsOut size={20} aria-hidden="true" />}
             </button>
-            <button type="button" className="icon-btn log-button" onClick={() => setDrawer(true)} aria-label="سجل المباراة والإعدادات" title="سجل المباراة والإعدادات">
+            <button type="button" className="icon-btn log-button" onClick={() => setDrawer(true)} aria-label="Duel log and settings" title="Duel log and settings">
               <ListBullets size={20} aria-hidden="true" />
             </button>
           </div>
         </div>
-        <div className="opp-hand" aria-label={`AI hand, ${them.hand.length} cards`}>
+        <div className="opp-hand" aria-label={`إيد الكمبيوتر، ${them.hand.length} كارت`}>
           {them.hand.map((_, i) => (
             <CardView key={i} code={0} faceDown />
           ))}
@@ -703,27 +703,27 @@ export function Duel({ cards, me, ai, humanFirst, onExit }: { cards: Cards; me: 
         </div>
 
         <div ref={boardWrap} className={`board-wrap ${board.turnPlayer === 0 ? 'turn-you' : 'turn-ai'}${lightsOn ? ' lights-on' : ''}`}>
-          <div className="duel-field" aria-label="الملعب" ref={field}>
+          <div className="duel-field" aria-label="Field" ref={field}>
             {deckPile(1)}
-            {[4, 3, 2, 1, 0].map((s) => slot(them.spells[s], 1, OcgLocation.SZONE, s, 'Spell & Trap Zone'))}
-            {pileBtn(1, 'extra', 'AI Extra Deck', 'Extra', OcgLocation.EXTRA)}
-            {pileBtn(1, 'gy', 'AI GY', 'GY', OcgLocation.GRAVE)}
-            {[4, 3, 2, 1, 0].map((s) => slot(them.monsters[s], 1, OcgLocation.MZONE, s, 'Monster Zone'))}
-            {slot(them.spells[5], 1, OcgLocation.SZONE, 5, 'Field Zone')}
+            {[4, 3, 2, 1, 0].map((s) => slot(them.spells[s], 1, OcgLocation.SZONE, s, 'خانات السحر والفخ'))}
+            {pileBtn(1, 'extra', 'إكسترا الكمبيوتر', 'Extra', OcgLocation.EXTRA)}
+            {pileBtn(1, 'gy', 'جراف الكمبيوتر', 'GY', OcgLocation.GRAVE)}
+            {[4, 3, 2, 1, 0].map((s) => slot(them.monsters[s], 1, OcgLocation.MZONE, s, 'خانات الوحوش'))}
+            {slot(them.spells[5], 1, OcgLocation.SZONE, 5, 'خانة الملعب')}
 
-            {pileBtn(1, 'banished', 'AI banished', 'Banished', OcgLocation.REMOVED)}
+            {pileBtn(1, 'banished', 'مبعدين الكمبيوتر', 'مبعد', OcgLocation.REMOVED)}
             <div className="zone gap" />
             {emz(0)}
             <div className="zone gap" />
             {emz(1)}
             <div className="zone gap" />
-            {pileBtn(0, 'banished', 'Your banished', 'Banished', OcgLocation.REMOVED)}
+            {pileBtn(0, 'banished', 'المبعدين بتوعك', 'مبعد', OcgLocation.REMOVED)}
 
-            {slot(you.spells[5], 0, OcgLocation.SZONE, 5, 'Field Zone')}
-            {[0, 1, 2, 3, 4].map((s) => slot(you.monsters[s], 0, OcgLocation.MZONE, s, 'Monster Zone'))}
-            {pileBtn(0, 'gy', 'Your GY', 'GY', OcgLocation.GRAVE)}
-            {pileBtn(0, 'extra', 'Your Extra Deck', 'Extra', OcgLocation.EXTRA)}
-            {[0, 1, 2, 3, 4].map((s) => slot(you.spells[s], 0, OcgLocation.SZONE, s, 'Spell & Trap Zone'))}
+            {slot(you.spells[5], 0, OcgLocation.SZONE, 5, 'خانة الملعب')}
+            {[0, 1, 2, 3, 4].map((s) => slot(you.monsters[s], 0, OcgLocation.MZONE, s, 'خانات الوحوش'))}
+            {pileBtn(0, 'gy', 'الجراف بتاعك', 'GY', OcgLocation.GRAVE)}
+            {pileBtn(0, 'extra', 'الإكسترا بتاعك', 'Extra', OcgLocation.EXTRA)}
+            {[0, 1, 2, 3, 4].map((s) => slot(you.spells[s], 0, OcgLocation.SZONE, s, 'خانات السحر والفخ'))}
             {deckPile(0)}
           </div>
           <ChainStack links={links} cards={cards} />
@@ -744,7 +744,7 @@ export function Duel({ cards, me, ai, humanFirst, onExit }: { cards: Cards; me: 
           <span className={`turn-tag${board.turnPlayer === 0 ? ' mine' : ''}`}>
             Turn {board.turn} · {board.turnPlayer === 0 ? 'You' : 'AI'}
           </span>
-          <ol className="phases" aria-label="المرحلة">
+          <ol className="phases" aria-label="Phase">
             {PHASES.map(([p, short, long]) => (
               <li key={p} className={phaseSlot(board.phase) === p ? 'now' : ''} title={long} aria-current={phaseSlot(board.phase) === p ? 'step' : undefined}>
                 {short}
@@ -760,8 +760,8 @@ export function Duel({ cards, me, ai, humanFirst, onExit }: { cards: Cards; me: 
           </span>
         </div>
 
-        <LpBar label="أنت" lp={you.lp} mine deck={you.deck} floats={floats.filter((f) => f.mine)} />
-        <ul className="hand" aria-label={`Your hand, ${you.hand.length} cards`}>
+        <LpBar label="You" lp={you.lp} mine deck={you.deck} floats={floats.filter((f) => f.mine)} />
+        <ul className="hand" aria-label={`إيدك، ${you.hand.length} كارت`}>
           {you.hand.map((c, i) => {
             const key = at(0, OcgLocation.HAND, i);
             const pickable = !!boardPick && boardPick.keys.includes(key);
@@ -779,18 +779,18 @@ export function Duel({ cards, me, ai, humanFirst, onExit }: { cards: Cards; me: 
         </ul>
         </div>
         <div className="duel-right">
-        <section className="side-chain" aria-label="سلسلة">
-          <h2 className="field-label">سلسلة</h2>
-          {links.length ? <ChainStack links={links} cards={cards} /> : <p className="small muted">مفيش سلسلة دلوقتي.</p>}
+        <section className="side-chain" aria-label="Chain">
+          <h2 className="field-label">Chain</h2>
+          {links.length ? <ChainStack links={links} cards={cards} /> : <p className="small muted">No chain right now.</p>}
         </section>
 
         {prompt && !(prompt.msg.type === M.SELECT_IDLECMD || prompt.msg.type === M.SELECT_BATTLECMD) && (
           <section className="prompt" aria-live="polite">
-            {prompt.retry && <p className="warn-text small">الاختيار ده مش مسموح. جرب تاني.</p>}
+            {prompt.retry && <p className="warn-text small">That choice wasn’t allowed. Try again.</p>}
             <p className="prompt-title">{promptTitle(prompt.msg, cards)}</p>
             {prompt.msg.type === M.SELECT_CHAIN && (
               <p className="small muted">
-                {(PHASES.find(([p]) => p === phaseSlot(board.phase)) ?? [0, '', 'This phase'])[2]} · {board.turnPlayer === 0 ? 'your turn' : 'the AI’s turn'}
+                {(PHASES.find(([p]) => p === phaseSlot(board.phase)) ?? [0, '', 'المرحلة دي'])[2]} · {board.turnPlayer === 0 ? 'your turn' : 'the AI’s turn'}
                 {links.length ? ` · chain of ${links.length} so far` : ''}
               </p>
             )}
@@ -856,7 +856,7 @@ export function Duel({ cards, me, ai, humanFirst, onExit }: { cards: Cards; me: 
         {prompt && (prompt.msg.type === M.SELECT_IDLECMD || prompt.msg.type === M.SELECT_BATTLECMD) && (
           <section className="prompt quiet" aria-live="polite">
             <p className="small">
-              {prompt.msg.type === M.SELECT_BATTLECMD ? 'Battle Phase: tap a glowing monster to attack.' : 'Your move: tap a glowing card.'} When you are done, use the phase buttons.
+              {prompt.msg.type === M.SELECT_BATTLECMD ? 'مرحلة القتال: دوس على وحش مضيء لتهجم.' : 'دورك: دوس على cards مضيء.'} When you are done, use the phase buttons.
             </p>
             {/* On an upright phone the phase buttons sit here, so the phase bar above stays one line high. */}
             <div className="actions phase-actions-inline">
@@ -879,7 +879,7 @@ export function Duel({ cards, me, ai, humanFirst, onExit }: { cards: Cards; me: 
         )}
         {!prompt && !end && (
           <div className="thinking small muted" role="status">
-            {board.turnPlayer === 1 ? 'The AI is playing…' : 'Resolving…'}
+            {board.turnPlayer === 1 ? 'الكمبيوتر بيلعب…' : 'جاري الحل…'}
             {stalled && (
               <span className="stalled">
                 This is taking too long.{' '}
@@ -895,8 +895,8 @@ export function Duel({ cards, me, ai, humanFirst, onExit }: { cards: Cards; me: 
       </div>
       {drawer && (
         <div className="drawer-shield" onClick={() => setDrawer(false)}>
-          <div className="drawer" role="dialog" aria-label="سجل المباراة والإعدادات" onClick={(e) => e.stopPropagation()}>
-            <button type="button" className="icon-btn drawer-close" onClick={() => setDrawer(false)} aria-label="إغلاق">
+          <div className="drawer" role="dialog" aria-label="Duel log and settings" onClick={(e) => e.stopPropagation()}>
+            <button type="button" className="icon-btn drawer-close" onClick={() => setDrawer(false)} aria-label="Close">
               <X size={18} aria-hidden="true" />
             </button>
             {side}
@@ -937,7 +937,7 @@ export function Duel({ cards, me, ai, humanFirst, onExit }: { cards: Cards; me: 
         </Overlay>
       )}
       {end && (
-        <Overlay title={end.winner === 'you' ? 'You win!' : end.winner === 'ai' ? 'The AI wins' : 'Draw'} onClose={onExit}>
+        <Overlay title={end.winner === 'you' ? 'كسبت!' : end.winner === 'ai' ? 'الكمبيوتر كسب' : 'Draw'} onClose={onExit}>
           <div className={`finale ${end.winner}`} aria-hidden="true">
             {Array.from({ length: 14 }, (_, i) => (
               <span key={i} style={{ ['--i' as string]: i }} />
