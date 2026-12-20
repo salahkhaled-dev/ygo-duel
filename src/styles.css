@@ -856,3 +856,7 @@ button.dcard.defense:hover {
   display: block;
   margin-top: 2px;
 }
+
+/* Arabic (RTL) */
+html[dir="rtl"] body { direction: rtl; }
+html[dir="rtl"] .log, html[dir="rtl"] input, html[dir="rtl"] textarea { text-align: right; }
