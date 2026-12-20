@@ -188,30 +188,30 @@ function SidePanel({ log, chain, speed, onChain, onSpeed, onLeave }: { log: LogL
           {chain === 'auto'
             ? 'Asks after any summon, activation or attack you can respond to, by you or the AI. Your own triggered effects are always asked.'
             : chain === 'on'
-              ? 'Asks at every chance you can chain, even when nothing has changed.'
-              : 'Asks only for your own triggered effects (and Graveyard effects); otherwise you chain only when you must choose.'}
+              ? 'بيسأل في كل فرصة تقدر تسلسل فيها، حتى لو مفيش حاجة اتغيرت.'
+              : 'بيسأل بس على تأثيراتك اللي اتفعّلت (وتأثيرات الجراف)؛ غير كده بتسلسل لما تضطر تختار.'}
         </p>
       </div>
       <div className="setting">
         <span className="field-label" id="speed-label">
-          AI speed
+          سرعة الكمبيوتر
         </span>
         <div className="segmented" role="radiogroup" aria-labelledby="speed-label">
           {(['normal', 'fast', 'instant'] as const).map((s) => (
             <button key={s} type="button" role="radio" aria-checked={speed === s} className={speed === s ? 'on' : ''} onClick={() => onSpeed(s)}>
-              {s === 'normal' ? 'Normal' : s === 'fast' ? 'Fast' : 'Instant'}
+              {s === 'normal' ? 'عادي' : s === 'fast' ? 'سريع' : 'فوري'}
             </button>
           ))}
         </div>
       </div>
       <div className="log-head-row">
-        <h2 className="field-label log-head">Duel log</h2>
+        <h2 className="field-label log-head">سجل المباراة</h2>
         <button type="button" className="btn small copy-log" onClick={copyLog} disabled={!log.length}>
           {copied === 'yes' ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
-          {copied === 'yes' ? 'Copied' : copied === 'no' ? 'Couldn’t copy' : 'Copy log'}
+          {copied === 'yes' ? 'اتنسخ' : copied === 'no' ? 'مش قادر أنسخ' : 'انسخ السجل'}
         </button>
         <span className="visually-hidden" role="status">
-          {copied === 'yes' ? 'Duel log copied' : copied === 'no' ? 'The duel log could not be copied' : ''}
+          {copied === 'yes' ? 'سجل المباراة اتنسخ' : copied === 'no' ? 'مش قادر أنسخ سجل المباراة' : ''}
         </span>
       </div>
       <ol className="duel-log" ref={list}>
@@ -742,7 +742,7 @@ export function Duel({ cards, me, ai, humanFirst, onExit }: { cards: Cards; me: 
         <div className="duel-left bottom-part">
         <div className="phase-strip">
           <span className={`turn-tag${board.turnPlayer === 0 ? ' mine' : ''}`}>
-            Turn {board.turn} · {board.turnPlayer === 0 ? 'You' : 'AI'}
+            دور {board.turn} · {board.turnPlayer === 0 ? 'أنت' : 'الكمبيوتر'}
           </span>
           <ol className="phases" aria-label="Phase">
             {PHASES.map(([p, short, long]) => (
@@ -846,7 +846,7 @@ export function Duel({ cards, me, ai, humanFirst, onExit }: { cards: Cards; me: 
               <div className="actions">
                 {general.map((a, i) => (
                   <button key={i} type="button" className={`btn${a.label === 'No' || a.label === 'Don’t chain' ? '' : ' primary'}`} onClick={() => answer(a.response)}>
-                    {a.label === 'Don’t chain' ? 'Pass' : a.label}
+                    {a.label === 'مفيش تسلسل' ? 'مرور' : a.label}
                   </button>
                 ))}
               </div>
