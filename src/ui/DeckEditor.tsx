@@ -9,10 +9,10 @@ import { Details } from './parts';
 type Cards = Map<number, Card>;
 
 const KINDS: [string, (c: Card | undefined) => boolean][] = [
-  ['Monsters', (c) => !!c && (c.type & TYPE.MONSTER) !== 0],
-  ['Spells', (c) => !!c && (c.type & TYPE.SPELL) !== 0],
-  ['Traps', (c) => !!c && (c.type & TYPE.TRAP) !== 0],
-  ['Unknown cards', (c) => !c],
+  ['وحوش', (c) => !!c && (c.type & TYPE.MONSTER) !== 0],
+  ['سحر', (c) => !!c && (c.type & TYPE.SPELL) !== 0],
+  ['فخاخ', (c) => !!c && (c.type & TYPE.TRAP) !== 0],
+  ['كروت مش معروفة', (c) => !c],
 ];
 
 /** Each card once with its copies, in the order first seen. */
@@ -63,7 +63,7 @@ export function DeckEditor({ saved, cards, onSave, onClose }: { saved: SavedDeck
 
   const groups = [
     ...KINDS.map(([title, test]) => ({ title, list: counted(deck.main).filter((x) => test(cards.get(x.code))) })),
-    { title: 'Extra Deck', list: counted(deck.extra) },
+    { title: 'الإكسترا', list: counted(deck.extra) },
   ].filter((g) => g.list.length > 0);
   const missingNames = [...missing].filter((c) => copies(c) > 0).map((c) => cards.get(c)?.name ?? `Card ${c}`);
   const unknown = [...deck.main, ...deck.extra].filter((c) => !cards.has(c)).length;
@@ -72,13 +72,13 @@ export function DeckEditor({ saved, cards, onSave, onClose }: { saved: SavedDeck
     <div className="overlay" role="dialog" aria-modal="true" aria-labelledby="editor-title" onClick={onClose}>
       <div className="dialog editor" onClick={(e) => e.stopPropagation()}>
         <div className="dialog-head">
-          <h2 id="editor-title">تعديل الديك</h2>
-          <button className="icon-btn" onClick={onClose} aria-label="إغلاق بدون حفظ">
+          <h2 id="editor-title">Edit deck</h2>
+          <button className="icon-btn" onClick={onClose} aria-label="Close without saving">
             <X size={18} aria-hidden="true" />
           </button>
         </div>
         <label className="field">
-          <span>الاسم</span>
+          <span>Name</span>
           <input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} />
         </label>
         <p className={`small tabular${deck.main.length < 40 || deck.main.length > 60 || deck.extra.length > 15 ? ' warn-text' : ' muted'}`}>
@@ -100,8 +100,8 @@ export function DeckEditor({ saved, cards, onSave, onClose }: { saved: SavedDeck
         )}
 
         <label className="field">
-          <span>أضف كارت</span>
-          <input value={term} onChange={(e) => setTerm(e.target.value)} placeholder="اكتب حرفين على الأقل من اسمه" />
+          <span>Add a card</span>
+          <input value={term} onChange={(e) => setTerm(e.target.value)} placeholder="Type at least 2 letters of its name" />
         </label>
         {matches.length > 0 && (
           <ul className="editor-results">
@@ -131,7 +131,7 @@ export function DeckEditor({ saved, cards, onSave, onClose }: { saved: SavedDeck
             <ul className="editor-cards">
               {g.list.map(({ code, n }) => {
                 const card = cards.get(code);
-                const label = card?.name ?? `Unknown card ${code}`;
+                const label = card?.name ?? `كارت مش معروف ${code}`;
                 return (
                   <li key={code} className={missing.has(code) || !card ? 'flag' : ''}>
                     <CardView code={code} card={card} onMissing={noPicture} label={`${label}: read its effect`} onClick={() => setInfo(code)} />
@@ -153,12 +153,12 @@ export function DeckEditor({ saved, cards, onSave, onClose }: { saved: SavedDeck
             </ul>
           </section>
         ))}
-        {groups.length === 0 && <p className="muted small">مفيش كروت. ضيف من فوق أو الصق قائمة تحت.</p>}
+        {groups.length === 0 && <p className="muted small">No cards. Add some above, or paste a list below.</p>}
 
         <details className="add-deck">
-          <summary>استبدل بقائمة جديدة</summary>
+          <summary>Replace with a new list</summary>
           <label className="field">
-            <span>رابط YDKe أو نص .ydk</span>
+            <span>YDKe link or .ydk text</span>
             <textarea rows={4} value={paste} onChange={(e) => setPaste(e.target.value)} />
           </label>
           <button
@@ -182,7 +182,7 @@ export function DeckEditor({ saved, cards, onSave, onClose }: { saved: SavedDeck
             <div className="card-sheet-inner" onClick={(e) => e.stopPropagation()}>
               <div className="dialog-head">
                 <h2>{cards.get(info)!.name}</h2>
-                <button type="button" className="icon-btn" onClick={() => setInfo(null)} aria-label="إغلاق تفاصيل الكارت" autoFocus>
+                <button type="button" className="icon-btn" onClick={() => setInfo(null)} aria-label="Close card details" autoFocus>
                   <X size={18} aria-hidden="true" />
                 </button>
               </div>
@@ -196,7 +196,7 @@ export function DeckEditor({ saved, cards, onSave, onClose }: { saved: SavedDeck
                   <Plus size={16} aria-hidden="true" /> Add one
                 </button>
               </div>
-              {copies(info) >= 3 && <p className="small muted">3 copies is the most a deck can hold.</p>}
+              {copies(info) >= 3 && <p className="small muted">أقصى عدد ٣ نسخ في الديك.</p>}
             </div>
           </div>
         )}
