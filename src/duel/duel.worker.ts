@@ -69,9 +69,9 @@ const PHASE_NAME: Record<number, string> = { 1: 'مرحلة السحب', 2: 'م�
 
 async function loadData(base: string) {
   if (lib) return;
-  post({ kind: 'loading', what: 'the duel engine' });
+  post({ kind: 'loading', what: 'المحرك' });
   const core = createCore({ sync: true });
-  post({ kind: 'loading', what: 'card data' });
+  post({ kind: 'loading', what: 'بيانات الكروت' });
   const [rows, s] = await Promise.all([
     fetch(`${base}data/cards.json`).then((r) => r.json()),
     fetch(`${base}data/scripts.json`).then((r) => r.json()),
