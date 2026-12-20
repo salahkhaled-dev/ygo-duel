@@ -20,7 +20,7 @@ export function Overlay({ title, onClose, children }: { title: string; onClose: 
       <div className="dialog" onClick={(e) => e.stopPropagation()}>
         <div className="dialog-head">
           <h2>{title}</h2>
-          <button className="icon-btn" onClick={onClose} aria-label="Close" autoFocus>
+          <button className="icon-btn" onClick={onClose} aria-label="إغلاق" autoFocus>
             <X size={18} aria-hidden="true" />
           </button>
         </div>
@@ -141,7 +141,7 @@ export function Announce({ msg, cards, onAnswer }: { msg: OcgMessage; cards: Car
   if (msg.type === M.ANNOUNCE_CARD)
     return (
       <div className="pick">
-        <input value={term} onChange={(e) => setTerm(e.target.value)} placeholder="Type at least 2 letters of the name" aria-label="Card name" autoFocus />
+        <input value={term} onChange={(e) => setTerm(e.target.value)} placeholder="اكتب حرفين على الأقل من الاسم" aria-label="اسم الكارت" autoFocus />
         <ul className="announce-list">
           {matches.map((c) => (
             <li key={c.code}>
@@ -191,7 +191,7 @@ export function Announce({ msg, cards, onAnswer }: { msg: OcgMessage; cards: Car
 export function PileList({ title, list, cards, actionsAt, onCard }: { title: string; list: { key: string; card: BoardCard }[]; cards: Cards; actionsAt: (k: string) => Action[]; onCard: (key: string, code: number) => void }) {
   return (
     <>
-      {list.length === 0 && <p className="muted small">Empty.</p>}
+      {list.length === 0 && <p className="muted small">فاضي.</p>}
       <ul className="pile-grid" aria-label={title}>
         {list.map(({ key, card }) => (
           <li key={key}>
