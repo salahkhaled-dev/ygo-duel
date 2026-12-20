@@ -860,3 +860,8 @@ button.dcard.defense:hover {
 /* Arabic (RTL) */
 html[dir="rtl"] body { direction: rtl; }
 html[dir="rtl"] .log, html[dir="rtl"] input, html[dir="rtl"] textarea { text-align: right; }
+
+/* RTL: long deck names in a <select> get an ellipsis instead of being cut mid-word */
+select {
+  text-overflow: ellipsis;
+}
