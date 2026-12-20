@@ -26,10 +26,10 @@ function shareLink(d: SavedDeck): string {
 function deckProblems(deck: Deck, cards: Map<number, Card>): string[] {
   const out: string[] = [];
   const unknown = [...deck.main, ...deck.extra].filter((c) => !cards.has(c));
-  if (unknown.length) out.push(`${unknown.length} card${unknown.length > 1 ? 's' : ''} not in the card list`);
-  if (deck.main.length < 40) out.push(`الديك الرئيسي فيه ${deck.main.length} cards (محتاج ٤٠)`);
-  if (deck.main.length > 60) out.push(`الديك الرئيسي فيه ${deck.main.length} cards (٦٠ كحد أقصى)`);
-  if (deck.extra.length > 15) out.push(`الإكسترا فيه ${deck.extra.length} cards (١٥ كحد أقصى)`);
+  if (unknown.length) out.push(`${unknown.length} كارت مش موجود في قائمة الكروت`);
+  if (deck.main.length < 40) out.push(`الديك الرئيسي فيه ${deck.main.length} كارت (محتاج ٤٠)`);
+  if (deck.main.length > 60) out.push(`الديك الرئيسي فيه ${deck.main.length} كارت (٦٠ كحد أقصى)`);
+  if (deck.extra.length > 15) out.push(`الإكسترا فيه ${deck.extra.length} كارت (١٥ كحد أقصى)`);
   return out;
 }
 
@@ -48,14 +48,14 @@ function AddDeck({ onAdd }: { onAdd: (d: SavedDeck) => void }) {
   return (
     <details className="add-deck">
       <summary>
-        <Plus size={16} aria-hidden="true" /> Add a deck
+        <Plus size={16} aria-hidden="true" /> ضيف ديك
       </summary>
       <label className="field">
-        <span>Name</span>
+        <span>الاسم</span>
         <input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Snake-Eye (locals meta)" />
       </label>
       <label className="field">
-        <span>YDKe link or .ydk text</span>
+        <span>رابط YDKe أو نص .ydk</span>
         <textarea rows={5} value={text} onChange={(e) => setText(e.target.value)} placeholder={'ydke://…\n\nor\n\n#main\n9674034\n…'} />
       </label>
       <label className="btn small file-pick">
@@ -157,9 +157,7 @@ export function App() {
     <main className="setup">
       <h1 className="page-title">Duel vs AI</h1>
       <p className="lead">
-        Practise for your locals: pick your deck and the deck the AI plays, then duel with the full OCG card pool. Before
-        each play the AI tries its options ahead in a private copy of the duel and keeps the one that leaves it the best
-        board; it saves hand traps and negation for your plays, and attacks when it pays off.
+        اتمرن للمحليين: اختار ديكك والديك اللي الكمبيوتر هيلعب بيه، وبعدين بارز بمجموعة كروت OCG كاملة. قبل كل خطوة الكمبيوتر بيجرب اختياراته قدام في نسخة خاصة من المباراة وبيختار اللي يسيبله أحسن ملعب؛ بيحتفظ بفخاخ الإيد والتفنيد لخطواتك، و بيهجم لما تكون مجزية.
       </p>
       {loadError && <p className="error">{loadError}</p>}
       {!cards && !loadError && <p className="muted" role="status">Loading the card list…</p>}
@@ -179,10 +177,10 @@ export function App() {
         </label>
         <div className="field">
           <span className="field-label">You go</span>
-          <div className="segmented" role="radiogroup" aria-label="Turn order">
+          <div className="segmented" role="radiogroup" aria-label="ترتيب الأدوار">
             {[true, false].map((f) => (
               <button key={String(f)} type="button" role="radio" aria-checked={first === f} className={first === f ? 'on' : ''} onClick={() => setFirst(f)}>
-                {f ? 'First' : 'Second'}
+                {f ? 'أول' : 'تاني'}
               </button>
             ))}
           </div>
@@ -197,7 +195,7 @@ export function App() {
           </ul>
         )}
         <button type="button" className="btn primary" disabled={!cards || !you || !them} onClick={() => you && them && setDuel({ me: you.deck, ai: them.deck, first })}>
-          <Sword size={18} aria-hidden="true" /> Start duel
+          <Sword size={18} aria-hidden="true" /> ابدأ المباراة
         </button>
         {(!cards || !you || !them) && (
           <p className="muted small" role="status">
@@ -216,11 +214,11 @@ export function App() {
         <section className="setup-panel">
           <h2>Shared decks</h2>
           <p className="muted small">
-            The same on every device: they are part of this page. To add or change one, put its .ydk file in the{' '}
+            زي بعضها على كل الأجهزة: هي جزء من الصفحة دي. عشان تضيف أو تغيّر ديك، حط ملف .ydk بتاعه في{' '}
             <a href={DECKS_FOLDER} target="_blank" rel="noopener noreferrer">
-              decks folder
+              مجلد الديكات
             </a>{' '}
-            (or send it to whoever keeps this page); it shows up here after the next update.
+            (أو ابعته للي بيمسك الصفحة)؛ هيظهر هنا بعد التحديث الجاي.
           </p>
           <ul className="saved-list">
             {SHARED_DECKS.map((d) => (
@@ -306,8 +304,8 @@ export function App() {
                   </span>
                 </span>
                 <span className="saved-actions">
-                  <button type="button" className="btn small" disabled={!cards} onClick={() => setEditing(d.id)} aria-label={`Edit ${d.name}`}>
-                    <PencilSimple size={16} aria-hidden="true" /> Edit
+                  <button type="button" className="btn small" disabled={!cards} onClick={() => setEditing(d.id)} aria-label={`تعديل ${d.name}`}>
+                    <PencilSimple size={16} aria-hidden="true" /> تعديل
                   </button>
                   <button type="button" className="icon-btn" aria-label={`Delete ${d.name}`} onClick={() => save(saved.filter((x) => x.id !== d.id))}>
                     <Trash size={16} aria-hidden="true" />
