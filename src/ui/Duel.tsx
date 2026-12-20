@@ -113,7 +113,7 @@ function LpNumber({ lp }: { lp: number }) {
 function ChainStack({ links, cards }: { links: Link[]; cards: Cards }) {
   if (!links.length) return null;
   return (
-    <ol className="chain-stack" aria-label="Chain" reversed>
+    <ol className="chain-stack" aria-label="سلسلة" reversed>
       {[...links].reverse().map((l) => (
         <li key={l.link} className={`chain-link ${l.state}${l.mine ? ' mine' : ''}`}>
           <span className="chain-num tabular">{l.link}</span>
@@ -205,7 +205,7 @@ function SidePanel({ log, chain, speed, onChain, onSpeed, onLeave }: { log: LogL
         </div>
       </div>
       <div className="log-head-row">
-        <h2 className="field-label log-head">Duel log</h2>
+        <h2 className="field-label log-head">سجل المباراة</h2>
         <button type="button" className="btn small copy-log" onClick={copyLog} disabled={!log.length}>
           {copied === 'yes' ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
           {copied === 'yes' ? 'Copied' : copied === 'no' ? 'Couldn’t copy' : 'Copy log'}
@@ -600,7 +600,7 @@ export function Duel({ cards, me, ai, humanFirst, onExit }: { cards: Cards; me: 
           onClick={() => choosePlace(key)}
           aria-label={`Put it in ${side === 0 ? 'your' : 'the AI’s'} ${label}${seq < 5 ? ` ${seq + 1}` : ''}`}
         >
-          {c ? <CardView code={c.code} card={cards.get(c.code)} faceDown={c.code === 0 || (c.position & 10) !== 0} /> : <span className="place-mark">Here</span>}
+          {c ? <CardView code={c.code} card={cards.get(c.code)} faceDown={c.code === 0 || (c.position & 10) !== 0} /> : <span className="place-mark">هنا</span>}
         </button>
       );
     if (!c)
@@ -685,12 +685,12 @@ export function Duel({ cards, me, ai, humanFirst, onExit }: { cards: Cards; me: 
       <div className="duel-main">
         <div className="duel-left top-part">
         <div className="duel-top">
-          <LpBar label="AI" lp={them.lp} mine={false} deck={them.deck} floats={floats.filter((f) => !f.mine)} />
+          <LpBar label="الكمبيوتر" lp={them.lp} mine={false} deck={them.deck} floats={floats.filter((f) => !f.mine)} />
           <div className="top-buttons">
             <button type="button" className="icon-btn" onClick={() => void toggleFullscreen()} aria-label={full ? 'Leave full screen' : 'Full screen'} title={full ? 'Leave full screen' : 'Full screen'}>
               {full ? <ArrowsIn size={20} aria-hidden="true" /> : <ArrowsOut size={20} aria-hidden="true" />}
             </button>
-            <button type="button" className="icon-btn log-button" onClick={() => setDrawer(true)} aria-label="Duel log and settings" title="Duel log and settings">
+            <button type="button" className="icon-btn log-button" onClick={() => setDrawer(true)} aria-label="سجل المباراة والإعدادات" title="سجل المباراة والإعدادات">
               <ListBullets size={20} aria-hidden="true" />
             </button>
           </div>
@@ -703,7 +703,7 @@ export function Duel({ cards, me, ai, humanFirst, onExit }: { cards: Cards; me: 
         </div>
 
         <div ref={boardWrap} className={`board-wrap ${board.turnPlayer === 0 ? 'turn-you' : 'turn-ai'}${lightsOn ? ' lights-on' : ''}`}>
-          <div className="duel-field" aria-label="Field" ref={field}>
+          <div className="duel-field" aria-label="الملعب" ref={field}>
             {deckPile(1)}
             {[4, 3, 2, 1, 0].map((s) => slot(them.spells[s], 1, OcgLocation.SZONE, s, 'Spell & Trap Zone'))}
             {pileBtn(1, 'extra', 'AI Extra Deck', 'Extra', OcgLocation.EXTRA)}
@@ -744,7 +744,7 @@ export function Duel({ cards, me, ai, humanFirst, onExit }: { cards: Cards; me: 
           <span className={`turn-tag${board.turnPlayer === 0 ? ' mine' : ''}`}>
             Turn {board.turn} · {board.turnPlayer === 0 ? 'You' : 'AI'}
           </span>
-          <ol className="phases" aria-label="Phase">
+          <ol className="phases" aria-label="المرحلة">
             {PHASES.map(([p, short, long]) => (
               <li key={p} className={phaseSlot(board.phase) === p ? 'now' : ''} title={long} aria-current={phaseSlot(board.phase) === p ? 'step' : undefined}>
                 {short}
@@ -760,7 +760,7 @@ export function Duel({ cards, me, ai, humanFirst, onExit }: { cards: Cards; me: 
           </span>
         </div>
 
-        <LpBar label="You" lp={you.lp} mine deck={you.deck} floats={floats.filter((f) => f.mine)} />
+        <LpBar label="أنت" lp={you.lp} mine deck={you.deck} floats={floats.filter((f) => f.mine)} />
         <ul className="hand" aria-label={`Your hand, ${you.hand.length} cards`}>
           {you.hand.map((c, i) => {
             const key = at(0, OcgLocation.HAND, i);
@@ -779,14 +779,14 @@ export function Duel({ cards, me, ai, humanFirst, onExit }: { cards: Cards; me: 
         </ul>
         </div>
         <div className="duel-right">
-        <section className="side-chain" aria-label="Chain">
-          <h2 className="field-label">Chain</h2>
-          {links.length ? <ChainStack links={links} cards={cards} /> : <p className="small muted">No chain right now.</p>}
+        <section className="side-chain" aria-label="سلسلة">
+          <h2 className="field-label">سلسلة</h2>
+          {links.length ? <ChainStack links={links} cards={cards} /> : <p className="small muted">مفيش سلسلة دلوقتي.</p>}
         </section>
 
         {prompt && !(prompt.msg.type === M.SELECT_IDLECMD || prompt.msg.type === M.SELECT_BATTLECMD) && (
           <section className="prompt" aria-live="polite">
-            {prompt.retry && <p className="warn-text small">That choice wasn’t allowed. Try again.</p>}
+            {prompt.retry && <p className="warn-text small">الاختيار ده مش مسموح. جرب تاني.</p>}
             <p className="prompt-title">{promptTitle(prompt.msg, cards)}</p>
             {prompt.msg.type === M.SELECT_CHAIN && (
               <p className="small muted">
@@ -895,8 +895,8 @@ export function Duel({ cards, me, ai, humanFirst, onExit }: { cards: Cards; me: 
       </div>
       {drawer && (
         <div className="drawer-shield" onClick={() => setDrawer(false)}>
-          <div className="drawer" role="dialog" aria-label="Duel log and settings" onClick={(e) => e.stopPropagation()}>
-            <button type="button" className="icon-btn drawer-close" onClick={() => setDrawer(false)} aria-label="Close">
+          <div className="drawer" role="dialog" aria-label="سجل المباراة والإعدادات" onClick={(e) => e.stopPropagation()}>
+            <button type="button" className="icon-btn drawer-close" onClick={() => setDrawer(false)} aria-label="إغلاق">
               <X size={18} aria-hidden="true" />
             </button>
             {side}
