@@ -186,7 +186,7 @@ function SidePanel({ log, chain, speed, onChain, onSpeed, onLeave }: { log: LogL
         </div>
         <p className="small muted">
           {chain === 'auto'
-            ? 'Asks after any summon, activation or attack you can respond to, by you or the AI. Your own triggered effects are always asked.'
+            ? 'بيسأل بعد أي استدعاء أو تفعيل أو هجوم تقدر ترد عليه، منك أو من الكمبيوتر. تأثيراتك اللي اتفعّلت بتتسأل دايمًا.'
             : chain === 'on'
               ? 'بيسأل في كل فرصة تقدر تسلسل فيها، حتى لو مفيش حاجة اتغيرت.'
               : 'بيسأل بس على تأثيراتك اللي اتفعّلت (وتأثيرات الجراف)؛ غير كده بتسلسل لما تضطر تختار.'}
@@ -600,7 +600,7 @@ export function Duel({ cards, me, ai, humanFirst, onExit }: { cards: Cards; me: 
           onClick={() => choosePlace(key)}
           aria-label={`Put it in ${side === 0 ? 'your' : 'the AI’s'} ${label}${seq < 5 ? ` ${seq + 1}` : ''}`}
         >
-          {c ? <CardView code={c.code} card={cards.get(c.code)} faceDown={c.code === 0 || (c.position & 10) !== 0} /> : <span className="place-mark">Here</span>}
+          {c ? <CardView code={c.code} card={cards.get(c.code)} faceDown={c.code === 0 || (c.position & 10) !== 0} /> : <span className="place-mark">هنا</span>}
         </button>
       );
     if (!c)
@@ -781,12 +781,12 @@ export function Duel({ cards, me, ai, humanFirst, onExit }: { cards: Cards; me: 
         <div className="duel-right">
         <section className="side-chain" aria-label="Chain">
           <h2 className="field-label">Chain</h2>
-          {links.length ? <ChainStack links={links} cards={cards} /> : <p className="small muted">No chain right now.</p>}
+          {links.length ? <ChainStack links={links} cards={cards} /> : <p className="small muted">مفيش سلسلة دلوقتي.</p>}
         </section>
 
         {prompt && !(prompt.msg.type === M.SELECT_IDLECMD || prompt.msg.type === M.SELECT_BATTLECMD) && (
           <section className="prompt" aria-live="polite">
-            {prompt.retry && <p className="warn-text small">That choice wasn’t allowed. Try again.</p>}
+            {prompt.retry && <p className="warn-text small">الاختيار ده مش مسموح. جرب تاني.</p>}
             <p className="prompt-title">{promptTitle(prompt.msg, cards)}</p>
             {prompt.msg.type === M.SELECT_CHAIN && (
               <p className="small muted">
