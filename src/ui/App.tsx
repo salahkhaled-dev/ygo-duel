@@ -27,9 +27,9 @@ function deckProblems(deck: Deck, cards: Map<number, Card>): string[] {
   const out: string[] = [];
   const unknown = [...deck.main, ...deck.extra].filter((c) => !cards.has(c));
   if (unknown.length) out.push(`${unknown.length} card${unknown.length > 1 ? 's' : ''} not in the card list`);
-  if (deck.main.length < 40) out.push(`Main Deck has ${deck.main.length} cards (40 needed)`);
-  if (deck.main.length > 60) out.push(`Main Deck has ${deck.main.length} cards (60 at most)`);
-  if (deck.extra.length > 15) out.push(`Extra Deck has ${deck.extra.length} cards (15 at most)`);
+  if (deck.main.length < 40) out.push(`الديك الرئيسي فيه ${deck.main.length} cards (محتاج ٤٠)`);
+  if (deck.main.length > 60) out.push(`الديك الرئيسي فيه ${deck.main.length} cards (٦٠ كحد أقصى)`);
+  if (deck.extra.length > 15) out.push(`الإكسترا فيه ${deck.extra.length} cards (١٥ كحد أقصى)`);
   return out;
 }
 
@@ -39,7 +39,7 @@ function AddDeck({ onAdd }: { onAdd: (d: SavedDeck) => void }) {
   const [error, setError] = useState('');
   const add = () => {
     const deck = parseDeck(text);
-    if (deck.main.length === 0) return setError('No cards found. Paste a YDKe link or the contents of a .ydk file.');
+    if (deck.main.length === 0) return setError('مفيش كروت. الصق رابط YDKe أو محتوى ملف .ydk.');
     onAdd({ id: `saved:${Date.now().toString(36)}`, name: name.trim() || 'Deck', deck });
     setName('');
     setText('');
@@ -51,11 +51,11 @@ function AddDeck({ onAdd }: { onAdd: (d: SavedDeck) => void }) {
         <Plus size={16} aria-hidden="true" /> Add a deck
       </summary>
       <label className="field">
-        <span>الاسم</span>
-        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="مثال: Snake-Eye (ميتا المحليين)" />
+        <span>Name</span>
+        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Snake-Eye (locals meta)" />
       </label>
       <label className="field">
-        <span>رابط YDKe أو نص .ydk</span>
+        <span>YDKe link or .ydk text</span>
         <textarea rows={5} value={text} onChange={(e) => setText(e.target.value)} placeholder={'ydke://…\n\nor\n\n#main\n9674034\n…'} />
       </label>
       <label className="btn small file-pick">
@@ -97,7 +97,7 @@ export function App() {
     fetch(`${import.meta.env.BASE_URL}data/cards.json`)
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
       .then((rows) => setCards(parseCards(rows)))
-      .catch(() => setLoadError('The card list could not be loaded. Check your connection and reload.'));
+      .catch(() => setLoadError('قائمة الكروت محمّلتش. اتأكد من النت وأعد تحميل الصفحة.'));
     void readBinders().then(setBinders);
   }, []);
 
@@ -116,15 +116,15 @@ export function App() {
   const pick = (id: string) => all.find((d) => d.id === id);
   const you = pick(mine);
   const them = pick(theirs);
-  const problems = cards ? [...(you ? deckProblems(you.deck, cards).map((p) => `Your deck: ${p}`) : []), ...(them ? deckProblems(them.deck, cards).map((p) => `AI deck: ${p}`) : [])] : [];
+  const problems = cards ? [...(you ? deckProblems(you.deck, cards).map((p) => `ديكك: ${p}`) : []), ...(them ? deckProblems(them.deck, cards).map((p) => `ديك الكمبيوتر: ${p}`) : [])] : [];
 
   if (duel && cards) return <Duel cards={cards} me={duel.me} ai={duel.ai} humanFirst={duel.first} onExit={() => setDuel(null)} />;
 
   const options = (
     <>
-      <option value="">اختر ديك…</option>
+      <option value="">Choose a deck…</option>
       {(binders?.length ?? 0) > 0 && (
-        <optgroup label="مجلداتك (Oh!-Mi-Yu-Gi)">
+        <optgroup label="Your binders (Oh!-Mi-Yu-Gi)">
           {(binders ?? []).map((d) => (
             <option key={d.id} value={d.id}>
               {d.name}
@@ -133,7 +133,7 @@ export function App() {
         </optgroup>
       )}
       {SHARED_DECKS.length > 0 && (
-        <optgroup label="ديكات مشتركة (على كل الأجهزة)">
+        <optgroup label="Shared decks (every device)">
           {SHARED_DECKS.map((d) => (
             <option key={d.id} value={d.id}>
               {d.name}
@@ -142,7 +142,7 @@ export function App() {
         </optgroup>
       )}
       {saved.length > 0 && (
-        <optgroup label="محفوظة هنا">
+        <optgroup label="Saved here">
           {saved.map((d) => (
             <option key={d.id} value={d.id}>
               {d.name}
@@ -155,31 +155,31 @@ export function App() {
 
   return (
     <main className="setup">
-      <h1 className="page-title">مبارزة ضد الكمبيوتر</h1>
+      <h1 className="page-title">Duel vs AI</h1>
       <p className="lead">
         Practise for your locals: pick your deck and the deck the AI plays, then duel with the full OCG card pool. Before
         each play the AI tries its options ahead in a private copy of the duel and keeps the one that leaves it the best
         board; it saves hand traps and negation for your plays, and attacks when it pays off.
       </p>
       {loadError && <p className="error">{loadError}</p>}
-      {!cards && !loadError && <p className="muted" role="status">جاري تحميل قائمة الكروت…</p>}
+      {!cards && !loadError && <p className="muted" role="status">Loading the card list…</p>}
 
       <section className="setup-panel">
         <label className="field">
-          <span>ديكك</span>
+          <span>Your deck</span>
           <select value={mine} onChange={(e) => setMine(e.target.value)}>
             {options}
           </select>
         </label>
         <label className="field">
-          <span>ديك الكمبيوتر</span>
+          <span>The AI’s deck</span>
           <select value={theirs} onChange={(e) => setTheirs(e.target.value)}>
             {options}
           </select>
         </label>
         <div className="field">
-          <span className="field-label">أنت تبدأ</span>
-          <div className="segmented" role="radiogroup" aria-label="ترتيب الأدوار">
+          <span className="field-label">You go</span>
+          <div className="segmented" role="radiogroup" aria-label="Turn order">
             {[true, false].map((f) => (
               <button key={String(f)} type="button" role="radio" aria-checked={first === f} className={first === f ? 'on' : ''} onClick={() => setFirst(f)}>
                 {f ? 'First' : 'Second'}
@@ -214,7 +214,7 @@ export function App() {
 
       {SHARED_DECKS.length > 0 && (
         <section className="setup-panel">
-          <h2>ديكات مشتركة</h2>
+          <h2>Shared decks</h2>
           <p className="muted small">
             The same on every device: they are part of this page. To add or change one, put its .ydk file in the{' '}
             <a href={DECKS_FOLDER} target="_blank" rel="noopener noreferrer">
@@ -242,7 +242,7 @@ export function App() {
                     setEditing(copy.id);
                   }}
                 >
-                  <PencilSimple size={16} aria-hidden="true" /> Edit a copy
+                  <PencilSimple size={16} aria-hidden="true" /> عدّل نسخة
                 </button>
               </li>
             ))}
@@ -251,9 +251,9 @@ export function App() {
       )}
 
       <section className="setup-panel">
-        <h2>ديكات محفوظة هنا</h2>
+        <h2>Decks saved here</h2>
         {!binders?.length ? (
-          <p className="muted small">Your Oh!-Mi-Yu-Gi binders show up here when you open this page from the same site.</p>
+          <p className="muted small">مجلداتك من Oh!-Mi-Yu-Gi تظهر هنا لو فتحت الصفحة من نفس الموقع.</p>
         ) : (
           <>
             <p className="muted small">Your Oh!-Mi-Yu-Gi binders can be played as they are; to change one here, edit a copy (the binder itself stays as it is).</p>
@@ -277,9 +277,9 @@ export function App() {
                       setEditing(copy.id);
                     }}
                   >
-                    <PencilSimple size={16} aria-hidden="true" /> Edit a copy
+                    <PencilSimple size={16} aria-hidden="true" /> عدّل نسخة
                   </button>
-                  <a className="btn small" href={shareLink(d)} target="_blank" rel="noopener noreferrer" title="Opens GitHub with this deck as a new shared deck file; press Commit changes there">
+                  <a className="btn small" href={shareLink(d)} target="_blank" rel="noopener noreferrer" title="بيفتح GitHub بالديك كملف مشترك جديد؛ اضغط Commit changes هناك">
                     <CloudArrowUp size={16} aria-hidden="true" /> Share to every device
                   </a>
                   </span>
@@ -290,7 +290,7 @@ export function App() {
         )}
         {saved.length === 0 ? (
           <div className="empty-decks">
-            <p className="muted small">None yet. Add the decks the AI should play, like this season’s meta decks.</p>
+            <p className="muted small">مفيش. ضيف الديكات اللي عايز الكمبيوتر يلعبها.</p>
             <button type="button" className="btn small" onClick={() => save([...saved, ...SAMPLE_DECKS])}>
               Add two sample decks
             </button>
